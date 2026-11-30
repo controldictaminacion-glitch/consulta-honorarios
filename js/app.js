@@ -270,6 +270,5 @@ $('pageSize').addEventListener('change', () => { state.page = 1; if (state.data)
 $('previous').addEventListener('click', () => { state.page--; render(); $('tableWrap').scrollTop = 0; });
 $('next').addEventListener('click', () => { state.page++; render(); $('tableWrap').scrollTop = 0; });
 $('excel').addEventListener('click', () => download('xlsx')); $('pdf').addEventListener('click', () => download('pdf'));
-$('share').addEventListener('click', async () => { updateHash(); try { await navigator.clipboard.writeText(location.href); toast('Enlace con filtros copiado.'); } catch { const link = document.createElement('a'); link.href = location.href; link.textContent = 'Abrir enlace con filtros'; link.className = 'btn'; document.querySelector('.year-bar').append(link); toast('Copia la dirección de la barra del navegador para compartir la consulta.'); } });
 window.addEventListener('hashchange', () => { if (location.hash !== '#consulta') location.reload(); });
 initialize();
