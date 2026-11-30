@@ -65,7 +65,7 @@ function render() {
       if (column.type === 'date') td.className = 'date';
       const url = column.type === 'link' ? validUrl(row.values[i]) : null;
       if (url) {
-        const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.referrerPolicy = 'no-referrer'; a.textContent = 'Abrir procedencia'; td.append(a);
+        const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.referrerPolicy = 'no-referrer'; a.textContent = i === 8 ? 'Abrir carpeta de folios' : 'Abrir procedencia'; td.append(a);
       } else if (i === 8 && row.values[i]) {
         const chip = document.createElement('span'); chip.className = 'chip'; chip.textContent = formatCell(row, i); td.append(chip);
       } else td.textContent = formatCell(row, i);
@@ -112,12 +112,23 @@ function displayDate(value, timeZone) {
 function populateChoices(data) {
   const names = [...new Set(data.rows.map(row => String(row.values[1] || '')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
   $('organs').replaceChildren(...names.map(name => { const option = document.createElement('option'); option.value = name; return option; }));
-  const selected = $('status').value || saved.status || '';
-  const statuses = [...new Set(data.rows.map(row => String(row.values[8] || '')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
-  $('status').replaceChildren(new Option('Todos', ''), ...statuses.map(value => new Option(value, value)));
-  if (selected && !statuses.includes(selected)) $('status').append(new Option(selected, selected));
-  $('status').value = selected;
-  $('statusLabel').textContent = data.columns[8].title;
+  const status = $('status');
+  const statusColumn = data.columns[8];
+  const isLink = statusColumn.type === 'link';
+  // A folder URL is a document link, not a category. Never list URLs as filters.
+  status.parentElement.hidden = isLink;
+  status.disabled = isLink;
+  $('statusLabel').textContent = statusColumn.title;
+  if (isLink) {
+    status.replaceChildren(new Option('Todos', ''));
+    status.value = '';
+  } else {
+    const selected = status.value || saved.status || '';
+    const statuses = [...new Set(data.rows.map(row => String(row.values[8] || '')).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'es'));
+    status.replaceChildren(new Option('Todos', ''), ...statuses.map(value => new Option(value, value)));
+    if (selected && !statuses.includes(selected)) status.append(new Option(selected, selected));
+    status.value = selected;
+  }
   const dateColumn = data.columns.find(column => column.type === 'date');
   $('dateLabel').textContent = dateColumn ? `${dateColumn.title}: desde` : 'Fecha desde';
   $('dateFrom').disabled = $('dateTo').disabled = !dateColumn;
